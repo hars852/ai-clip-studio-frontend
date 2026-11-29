@@ -1,23 +1,23 @@
-import React from "react";
 import { NavLink } from "react-router-dom";
-import { 
-  LayoutDashboard, 
-  Home, 
-  Film, 
-  Sparkles, 
-  Sliders, 
-  Cpu, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Home,
+  Film,
+  Sparkles,
+  Sliders,
+  Cpu,
+  Settings,
   HelpCircle,
   ChevronLeft,
   ChevronRight,
-  X
+  X,
 } from "lucide-react";
 import { useAppDispatch } from "../../hooks/useAppDispatch";
 import { useAppSelector } from "../../hooks/useAppSelector";
 import { selectUi } from "../../redux/selectors";
 import { toggleSidebar, setMobileSidebarOpen } from "../../redux/slices/uiSlice";
-import "./sidebar.css";
+import { Button, Separator } from "../ui";
+import toast from "react-hot-toast";
 
 const NAV_ITEMS = [
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -35,8 +35,7 @@ export default function Sidebar() {
 
   const navContent = (
     <div className="flex flex-col h-full justify-between py-4">
-      {/* Navigation Items */}
-      <div className="space-y-1.5 px-3">
+      <nav aria-label="Main navigation" className="space-y-1.5 px-3">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
@@ -53,72 +52,70 @@ export default function Sidebar() {
               }
               title={sidebarCollapsed ? item.label : undefined}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
               {!sidebarCollapsed && <span>{item.label}</span>}
             </NavLink>
           );
         })}
-      </div>
+      </nav>
 
-      {/* Footer Support & Collapse Trigger */}
-      <div className="px-3 pt-4 border-t border-slate-800/80 space-y-2">
-        <button
-          onClick={() => alert("Support: For assistance, email support@aiclips.studio or check our documentation.")}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-colors ${
-            sidebarCollapsed ? "justify-center px-2" : ""
-          }`}
+      <div className="px-3 pt-4 space-y-2">
+        <Separator />
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          icon={HelpCircle}
+          onClick={() => toast("Need help? Contact support@aiclips.studio")}
+          className={sidebarCollapsed ? "justify-center px-2" : "justify-start"}
           title={sidebarCollapsed ? "Help & Support" : undefined}
         >
-          <HelpCircle className="w-4 h-4 shrink-0 text-slate-500" />
-          {!sidebarCollapsed && <span>Help & Support</span>}
-        </button>
+          {!sidebarCollapsed && "Help & Support"}
+        </Button>
 
-        {/* Desktop Collapse Toggle */}
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
+          icon={sidebarCollapsed ? ChevronRight : ChevronLeft}
           onClick={() => dispatch(toggleSidebar())}
-          className="hidden md:flex w-full items-center justify-center p-2 rounded-xl bg-slate-900/60 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-          title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="hidden md:inline-flex"
         >
-          {sidebarCollapsed ? (
-            <ChevronRight className="w-4 h-4" />
-          ) : (
-            <div className="flex items-center gap-2 text-xs">
-              <ChevronLeft className="w-4 h-4" />
-              <span>Collapse</span>
-            </div>
-          )}
-        </button>
+          {!sidebarCollapsed && "Collapse"}
+        </Button>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden md:block shrink-0 border-r border-slate-800/80 bg-slate-950/70 sidebar-transition ${
+        className={`hidden md:block shrink-0 border-r border-slate-800/80 bg-slate-950/70 transition-[width] duration-200 ease-in-out ${
           sidebarCollapsed ? "w-16" : "w-60"
         } sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto`}
       >
         {navContent}
       </aside>
 
-      {/* Mobile Drawer Backdrop & Sidebar */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => dispatch(setMobileSidebarOpen(false))}
+            aria-hidden="true"
           />
           <div className="relative w-64 bg-slate-950 border-r border-slate-800 h-full z-10 flex flex-col">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <span className="font-bold text-sm text-white">AI Clip Studio</span>
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                icon={X}
+                aria-label="Close navigation menu"
                 onClick={() => dispatch(setMobileSidebarOpen(false))}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              />
             </div>
             <div className="flex-1 overflow-y-auto">{navContent}</div>
           </div>

@@ -1,18 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { 
-  UploadCloud, 
-  FileCheck2, 
-  Sparkles, 
-  Check, 
-  X, 
-  Film,
-  Smartphone,
-  Square,
-  Monitor
-} from "lucide-react";
+import { UploadCloud, FileCheck2, Sparkles } from "lucide-react";
 import { useAppDispatch } from "../../../hooks/useAppDispatch";
 import { useAppSelector } from "../../../hooks/useAppSelector";
 import { selectUi, selectIsUploading } from "../../../redux/selectors";
@@ -21,9 +11,7 @@ import { uploadVideoAction } from "../../../redux/slices/videoSlice";
 import { addProject } from "../../../redux/slices/projectSlice";
 import { videoUploadSchema } from "../../../utils/validators";
 import { ASPECT_RATIOS, SUBTITLE_PRESETS } from "../../../utils/constants";
-import Modal from "../../../components/common/Modal";
-import Button from "../../../components/common/Button";
-import Input from "../../../components/common/Input";
+import { Modal, Button, Input, Badge, Checkbox } from "../../../components/ui";
 import toast from "react-hot-toast";
 
 export default function VideoUploadModal() {
@@ -94,7 +82,6 @@ export default function VideoUploadModal() {
         uploadVideoAction({ formData, onProgress: () => {} })
       ).unwrap();
 
-      // Create matching project in Redux
       dispatch(
         addProject({
           id: "proj_" + uploaded.id,
@@ -122,10 +109,9 @@ export default function VideoUploadModal() {
       title="Upload Video for AI Clipping"
       subtitle="Extract high-retention vertical clips with automated subtitles"
       icon={UploadCloud}
-      maxWidth="max-w-2xl"
+      size="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Dropzone */}
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleFileDrop}
@@ -134,6 +120,7 @@ export default function VideoUploadModal() {
           <input
             type="file"
             accept="video/mp4,video/quicktime,video/webm"
+            aria-label="Select video file"
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {
                 const file = e.target.files[0];
@@ -157,9 +144,9 @@ export default function VideoUploadModal() {
                   {selectedFile.size || "185 MB"} • Ready for FFprobe inspection
                 </div>
               </div>
-              <span className="text-xs font-semibold px-2 py-1 rounded bg-purple-500/20 text-purple-300">
+              <Badge variant="primary" size="xs">
                 Ready
-              </span>
+              </Badge>
             </div>
           ) : (
             <>
@@ -173,18 +160,18 @@ export default function VideoUploadModal() {
               <p className="text-xs text-slate-500 mt-1">
                 Supports up to 2GB • Recommended 1080p landscape
               </p>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={handlePickDemo}
-                className="mt-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-purple-300 font-medium border border-slate-700 transition-colors"
+                className="mt-3 relative z-10 text-purple-300"
               >
-                ✨ Click to load Demo Video (Instant)
-              </button>
+                Click to load Demo Video (Instant)
+              </Button>
             </>
           )}
         </div>
 
-        {/* Title Input */}
         <Input
           label="Project Title"
           placeholder="e.g. Scaling Startup Podcast Ep 10"
@@ -192,7 +179,6 @@ export default function VideoUploadModal() {
           {...register("title")}
         />
 
-        {/* Aspect Ratio Selector */}
         <div>
           <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
             Target Aspect Ratio
@@ -206,7 +192,7 @@ export default function VideoUploadModal() {
                   setSelectedRatio(fmt.id);
                   setValue("aspectRatio", fmt.id);
                 }}
-                className={`p-3 rounded-xl border text-left transition-all ${
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   selectedRatio === fmt.id
                     ? "border-purple-500 bg-purple-500/15 text-white"
                     : "border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700"
@@ -219,7 +205,6 @@ export default function VideoUploadModal() {
           </div>
         </div>
 
-        {/* Subtitle Style Presets */}
         <div>
           <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
             Subtitle Preset
@@ -233,7 +218,7 @@ export default function VideoUploadModal() {
                   setSelectedPreset(preset.id);
                   setValue("captionStyle", preset.id);
                 }}
-                className={`p-2.5 rounded-xl border text-left transition-all ${
+                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                   selectedPreset === preset.id
                     ? "border-purple-500 bg-purple-500/15"
                     : "border-slate-800 bg-slate-950/40 hover:border-slate-700"
@@ -241,44 +226,32 @@ export default function VideoUploadModal() {
               >
                 <div className="font-bold text-xs text-white">{preset.name}</div>
                 <div className={`text-[10px] mt-1 ${preset.color} ${preset.font}`}>
-                  "SAMPLE TEXT"
+                  &quot;SAMPLE TEXT&quot;
                 </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Auto Reframe checkbox */}
         <div className="flex items-center justify-between pt-2 border-t border-slate-800">
-          <label htmlFor="modal-reframe" className="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
-            <input
-              type="checkbox"
-              id="modal-reframe"
-              checked={autoReframe}
-              onChange={(e) => {
-                setAutoReframe(e.target.checked);
-                setValue("autoReframe", e.target.checked);
-              }}
-              className="rounded text-purple-600 bg-slate-950 border-slate-700"
-            />
-            <span>Enable MediaPipe Face Tracking Auto-Centering</span>
-          </label>
-          <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+          <Checkbox
+            label="Enable MediaPipe Face Tracking Auto-Centering"
+            checked={autoReframe}
+            onChange={(e) => {
+              setAutoReframe(e.target.checked);
+              setValue("autoReframe", e.target.checked);
+            }}
+          />
+          <Badge variant="success" size="xs">
             Active
-          </span>
+          </Badge>
         </div>
 
-        {/* Actions */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
           <Button variant="ghost" onClick={handleClose}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            icon={Sparkles}
-            loading={isUploading}
-          >
+          <Button type="submit" variant="primary" icon={Sparkles} loading={isUploading}>
             Start AI Pipeline
           </Button>
         </div>

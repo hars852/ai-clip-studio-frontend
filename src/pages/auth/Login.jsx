@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,8 +7,7 @@ import { useAppSelector } from "../../hooks/useAppSelector";
 import { selectAuth } from "../../redux/selectors";
 import { loginUser } from "../../redux/slices/authSlice";
 import { loginSchema } from "../../utils/validators";
-import Button from "../../components/common/Button";
-import Input from "../../components/common/Input";
+import { Button, Input, Alert } from "../../components/ui";
 import toast from "react-hot-toast";
 
 export default function Login() {
@@ -62,8 +60,7 @@ export default function Login() {
         />
 
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <span />
+          <div className="flex items-center justify-end mb-1">
             <Link
               to="/auth/forgot-password"
               className="text-xs text-purple-400 hover:text-purple-300 transition-colors"
@@ -81,22 +78,21 @@ export default function Login() {
           />
         </div>
 
-        {error && <p className="text-xs text-rose-400 text-center">{error}</p>}
+        {error && <Alert variant="error" description={error} />}
 
         <Button
           type="submit"
           variant="primary"
-          icon={ArrowRight}
-          size="md"
+          rightIcon={ArrowRight}
+          fullWidth
           loading={loading}
-          className="w-full mt-2"
         >
           Sign In
         </Button>
       </form>
 
       <div className="text-center text-xs text-slate-400 pt-3 border-t border-slate-800">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Link to="/auth/register" className="text-purple-400 font-semibold hover:underline">
           Create account
         </Link>

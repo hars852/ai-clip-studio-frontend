@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { CheckCircle2, Loader2, ArrowRight, RotateCcw, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 import { PROCESSING_STAGES } from "../../utils/constants";
 import ProcessingSteps from "./components/ProcessingSteps";
 import ProcessingLogs from "./components/ProcessingLogs";
-import Button from "../../components/common/Button";
+import { Badge, Button, Card, Progress } from "../../components/ui";
 
 export default function Processing() {
   const navigate = useNavigate();
@@ -13,15 +13,12 @@ export default function Processing() {
 
   const [currentStageIndex, setCurrentStageIndex] = useState(0);
   const [progress, setProgress] = useState(12);
-  const [hasError, setHasError] = useState(false);
   const [logs, setLogs] = useState([
     "[Stage 1] Initializing upload stream to private S3 bucket...",
     "[Stage 1] MP4 integrity verified: codec=h264, 1920x1080 @ 30fps",
   ]);
 
   useEffect(() => {
-    if (hasError) return;
-
     const timer = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
@@ -32,7 +29,6 @@ export default function Processing() {
         const stageIndex = Math.min(8, Math.floor((next / 100) * 9));
         setCurrentStageIndex(stageIndex);
 
-        // Append realistic logs corresponding to the 9 stages
         if (stageIndex === 1 && !logs.some((l) => l.includes("FFprobe"))) {
           setLogs((l) => [
             ...l,
@@ -83,25 +79,21 @@ export default function Processing() {
     }, 750);
 
     return () => clearInterval(timer);
-  }, [hasError, logs]);
+  }, [logs]);
 
   const isFinished = progress >= 100;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-200">
-      {/* Top Header */}
+    <div className="max-w-4xl mx-auto space-y-8">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-semibold">
-          {isFinished ? (
-            <span className="flex items-center gap-1.5 text-emerald-400">
-              <CheckCircle2 className="w-3.5 h-3.5" /> 9-Stage AI Workflow Complete
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> BullMQ Worker Active
-            </span>
-          )}
-        </div>
+        <Badge
+          variant={isFinished ? "success" : "primary"}
+          size="sm"
+          icon={isFinished ? CheckCircle2 : Loader2}
+        >
+          {isFinished ? "9-Stage AI Workflow Complete" : "BullMQ Worker Active"}
+        </Badge>
+
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
           {videoData?.title || "AI Processing Pipeline"}
         </h1>
@@ -110,42 +102,28 @@ export default function Processing() {
         </p>
       </div>
 
-      {/* Progress Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="text-slate-300">Processing Progress</span>
-          <span className="text-purple-400 font-mono text-sm">{Math.min(100, progress)}%</span>
-        </div>
-        <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
-          <div
-            className="h-full bg-gradient-to-r from-purple-600 via-indigo-500 to-pink-500 rounded-full transition-all duration-300 shadow-sm shadow-purple-500/50"
-            style={{ width: `${Math.min(100, progress)}%` }}
-          />
-        </div>
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
+      <Card padding="lg" className="space-y-3">
+        <Progress
+          value={Math.min(100, progress)}
+          label="Processing Progress"
+          size="lg"
+          variant={isFinished ? "success" : "primary"}
+        />
+        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
           <span>Worker: python-worker-gpu-01</span>
           <span>Target: 9:16 Shorts with burned subtitles</span>
         </div>
-      </div>
+      </Card>
 
-      {/* 9 Processing Stage Steps */}
-      <ProcessingSteps
-        currentStageIndex={currentStageIndex}
-        progress={progress}
-      />
+      <ProcessingSteps currentStageIndex={currentStageIndex} progress={progress} />
 
-      {/* Real-Time Processing Logs */}
       <ProcessingLogs logs={logs} isFinished={isFinished} />
 
-      {/* Bottom Actions */}
       <div className="flex items-center justify-between pt-2">
         {!isFinished ? (
-          <button
-            onClick={() => setProgress(100)}
-            className="text-xs text-purple-400 hover:text-purple-300 underline font-medium"
-          >
-            ⚡ Fast-forward simulation to 100%
-          </button>
+          <Button variant="link" size="sm" onClick={() => setProgress(100)}>
+            Fast-forward simulation to 100%
+          </Button>
         ) : (
           <div className="text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4" /> All candidate clips ready
@@ -155,7 +133,7 @@ export default function Processing() {
         <Button
           onClick={() => navigate("/clips")}
           disabled={!isFinished}
-          icon={ArrowRight}
+          rightIcon={ArrowRight}
           size="md"
         >
           View Generated Clips

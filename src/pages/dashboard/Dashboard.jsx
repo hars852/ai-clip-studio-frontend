@@ -1,13 +1,13 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Sparkles, ArrowRight, Flame } from "lucide-react";
+import { Plus, Sparkles, ArrowRight } from "lucide-react";
 import { useAppDispatch } from "../../hooks/useAppDispatch";
 import { useAppSelector } from "../../hooks/useAppSelector";
-import { 
-  selectProjects, 
-  selectVideos, 
-  selectClips, 
-  selectUser 
+import {
+  selectProjects,
+  selectVideos,
+  selectClips,
+  selectUser,
 } from "../../redux/selectors";
 import { fetchProjects, setSelectedProject } from "../../redux/slices/projectSlice";
 import { fetchVideos } from "../../redux/slices/videoSlice";
@@ -15,7 +15,7 @@ import { fetchClips } from "../../redux/slices/clipSlice";
 import { openUploadModal } from "../../redux/slices/uiSlice";
 import StatsCards from "./components/StatsCards";
 import RecentProjects from "./components/RecentProjects";
-import Button from "../../components/common/Button";
+import { Button, Card, Badge } from "../../components/ui";
 
 export default function Dashboard() {
   const dispatch = useAppDispatch();
@@ -38,21 +38,24 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-200">
-      {/* Welcome Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-purple-950/60 via-indigo-950/40 to-slate-900 border border-purple-800/40 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
+    <div className="max-w-7xl mx-auto space-y-8">
+      <Card
+        variant="gradient"
+        padding="lg"
+        className="rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative"
+      >
         <div className="absolute right-0 top-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-        
+
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
+          <Badge variant="primary" size="sm" icon={Sparkles}>
             AI Clip Engine Ready
-          </div>
+          </Badge>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Welcome back, {user?.name?.split(" ")[0] || "Creator"}!
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Ready to turn your videos into viral shorts? Upload an MP4 to generate 9:16 vertical clips with automated animated captions.
+            Ready to turn your videos into viral shorts? Upload an MP4 to generate 9:16
+            vertical clips with automated animated captions.
           </p>
         </div>
 
@@ -69,15 +72,14 @@ export default function Dashboard() {
             onClick={() => navigate("/clips")}
             variant="secondary"
             size="md"
-            icon={ArrowRight}
+            rightIcon={ArrowRight}
             className="w-full sm:w-auto"
           >
             Browse Clips
           </Button>
         </div>
-      </div>
+      </Card>
 
-      {/* Stats Cards Section */}
       <StatsCards
         totalVideos={videos.length || projects.length}
         totalClips={clips.length}
@@ -85,7 +87,6 @@ export default function Dashboard() {
         avgProcessingTime="1.8 min"
       />
 
-      {/* Recent Projects Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>

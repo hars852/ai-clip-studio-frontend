@@ -1,7 +1,6 @@
-import React from "react";
-import { Download, Sparkles, Loader2, CheckCircle2, HardDrive } from "lucide-react";
+import { Download, Sparkles } from "lucide-react";
 import { EXPORT_RESOLUTIONS } from "../../../utils/constants";
-import Button from "../../../components/common/Button";
+import { Badge, Button, Card, Checkbox, Progress } from "../../../components/ui";
 
 export default function ExportPanel({
   resolution,
@@ -13,19 +12,19 @@ export default function ExportPanel({
   onStartExport,
 }) {
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+    <Card padding="md" className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
-        <Download className="w-3.5 h-3.5 text-purple-400" />
-        Export & Rendering Settings
+        <Download className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+        Export &amp; Rendering Settings
       </div>
 
-      {/* Resolution selection */}
       <div className="grid grid-cols-3 gap-2">
         {EXPORT_RESOLUTIONS.map((res) => (
           <button
             key={res.id}
+            type="button"
             onClick={() => onResolutionChange(res.id)}
-            className={`p-2 rounded-xl border text-left transition-all ${
+            className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
               resolution === res.id
                 ? "bg-purple-600/20 border-purple-500 text-white"
                 : "bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700"
@@ -37,50 +36,35 @@ export default function ExportPanel({
         ))}
       </div>
 
-      {/* Options */}
-      <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <label htmlFor="chk-burn" className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input
-            type="checkbox"
-            id="chk-burn"
-            checked={burnSubtitles}
-            onChange={(e) => onBurnSubtitlesChange(e.target.checked)}
-            className="rounded text-purple-600 bg-slate-950 border-slate-700"
-          />
-          <span>Burn animated subtitles into video</span>
-        </label>
-        <span className="text-[10px] font-bold text-purple-400 font-mono">H.264 MP4</span>
+      <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+        <Checkbox
+          label="Burn animated subtitles into video"
+          checked={burnSubtitles}
+          onChange={(e) => onBurnSubtitlesChange(e.target.checked)}
+        />
+        <Badge variant="primary" size="xs">
+          H.264 MP4
+        </Badge>
       </div>
 
-      {/* Export progress */}
       {isExporting && (
-        <div className="p-3 bg-purple-950/30 border border-purple-800/40 rounded-xl space-y-2">
-          <div className="flex justify-between text-xs text-purple-300 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              FFmpeg rendering video...
-            </span>
-            <span>{exportProgress}%</span>
-          </div>
-          <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-purple-500 transition-all duration-300"
-              style={{ width: `${exportProgress}%` }}
-            />
-          </div>
+        <div className="p-3 bg-purple-950/30 border border-purple-800/40 rounded-xl">
+          <Progress
+            value={exportProgress}
+            label="FFmpeg rendering video..."
+            size="sm"
+          />
         </div>
       )}
 
-      {/* Export Button */}
       <Button
         onClick={onStartExport}
         loading={isExporting}
         icon={Sparkles}
-        size="md"
-        className="w-full"
+        fullWidth
       >
         {isExporting ? "Rendering Video..." : "Export & Download MP4"}
       </Button>
-    </div>
+    </Card>
   );
 }

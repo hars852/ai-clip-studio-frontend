@@ -1,4 +1,3 @@
-import React from "react";
 import { Terminal } from "lucide-react";
 
 export default function ProcessingLogs({ logs, isFinished }) {
@@ -6,7 +5,7 @@ export default function ProcessingLogs({ logs, isFinished }) {
     <div className="rounded-2xl bg-black/90 border border-slate-800 overflow-hidden shadow-xl">
       <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800 text-xs text-slate-400">
         <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-purple-400" />
+          <Terminal className="w-4 h-4 text-purple-400" aria-hidden="true" />
           <span className="font-mono text-xs text-slate-300">
             pipeline_worker_stdout.log
           </span>
@@ -37,7 +36,7 @@ export default function ProcessingLogs({ logs, isFinished }) {
         {!isFinished && (
           <div className="flex items-center gap-2 text-slate-500 animate-pulse">
             <span className="text-purple-500">&gt;</span>
-            <span>processing neural speech & scene vectors...</span>
+            <span>processing neural speech &amp; scene vectors...</span>
           </div>
         )}
       </div>

@@ -15,7 +15,7 @@ export const store = configureStore({
     project: projectReducer,
     ui: uiReducer,
   },
-  devTools: process.env.NODE_ENV !== "production",
+  devTools: import.meta.env.DEV,
 });
 
 export default store;

@@ -1,6 +1,5 @@
-import React from "react";
 import ProjectCard from "./ProjectCard";
-import EmptyState from "../../../components/common/EmptyState";
+import { EmptyState } from "../../../components/shared/EmptyState";
 import { Film, Plus } from "lucide-react";
 
 export default function RecentProjects({ projects, onSelectProject, onOpenUpload }) {

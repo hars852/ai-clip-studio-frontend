@@ -1,0 +1,26 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Design System/Overview" />
+
+# AI Clip Studio Design System
+
+Centralized Tailwind CSS v4 design tokens and reusable TypeScript UI components.
+
+## Color Tokens
+
+- **Brand Primary:** `#9333ea` (`purple-600`)
+- **Brand Secondary:** `#4f46e5` (`indigo-600`)
+- **Brand Accent:** `#ec4899` (`pink-500`)
+- **Canvas Surface:** `#090d16` (`--color-surface-canvas`)
+- **Card Surface:** `#0f172a` (`slate-900`)
+- **Elevated Surface:** `#1e293b` (`slate-800`)
+- **Success:** `#10b981` (`emerald-500`)
+- **Warning:** `#f59e0b` (`amber-500`)
+- **Error:** `#f43f5e` (`rose-500`)
+
+## Rules Enforced
+
+1. **Tailwind CSS only** — zero per-component or per-page CSS files, zero inline style overrides for styling.
+2. **Strongly typed props** — every component in `src/components/ui/` is authored in TypeScript (`.tsx`).
+3. **Accessible by default** — semantic landmarks, `aria-*` attributes, keyboard Escape handling, and `focus-visible` rings.
+4. **Storybook-first** — every UI and shared component is documented with variants, sizes, and interactive states.

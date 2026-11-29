@@ -9,7 +9,6 @@ export const authService = {
       }
       return response;
     } catch (err) {
-      // Demo fallback for preview/testing
       if (credentials.email) {
         const mockUser = {
           id: "usr_101",
@@ -34,7 +33,7 @@ export const authService = {
         localStorage.setItem("token", response.token);
       }
       return response;
-    } catch (err) {
+    } catch {
       const mockUser = {
         id: "usr_" + Date.now(),
         name: data.name,
@@ -52,7 +51,7 @@ export const authService = {
   async forgotPassword(email) {
     try {
       return await apiClient.post("/auth/forgot-password", { email });
-    } catch (err) {
+    } catch {
       return { message: "Password reset link has been dispatched to your email." };
     }
   },
@@ -60,7 +59,7 @@ export const authService = {
   async resetPassword(token, password) {
     try {
       return await apiClient.post("/auth/reset-password", { token, password });
-    } catch (err) {
+    } catch {
       return { message: "Your password has been securely reset." };
     }
   },
@@ -68,7 +67,7 @@ export const authService = {
   async getProfile() {
     try {
       return await apiClient.get("/auth/profile");
-    } catch (err) {
+    } catch {
       return {
         id: "usr_101",
         name: "Alex Mercer",
@@ -77,12 +76,13 @@ export const authService = {
         credits: 85,
         totalMinutes: 120,
         plan: "Creator Pro",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80"
+        avatar:
+          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
       };
     }
   },
 
   logout() {
     localStorage.removeItem("token");
-  }
+  },
 };

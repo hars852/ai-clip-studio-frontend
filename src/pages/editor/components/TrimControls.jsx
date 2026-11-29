@@ -1,5 +1,5 @@
-import React from "react";
 import { SlidersHorizontal } from "lucide-react";
+import { Card } from "../../../components/ui";
 
 export default function TrimControls({
   startSeconds,
@@ -8,10 +8,10 @@ export default function TrimControls({
   onEndChange,
 }) {
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+    <Card padding="md" className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
-        <SlidersHorizontal className="w-3.5 h-3.5 text-purple-400" />
-        Start & End Trim Boundaries
+        <SlidersHorizontal className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+        Start &amp; End Trim Boundaries
       </div>
 
       <div className="space-y-4">
@@ -27,6 +27,7 @@ export default function TrimControls({
             min="0"
             max={Math.max(0, endSeconds - 3)}
             step="0.1"
+            aria-label="Clip start timestamp"
             value={startSeconds}
             onChange={(e) => onStartChange(parseFloat(e.target.value))}
             className="w-full accent-purple-500 h-1.5 bg-slate-950 rounded-lg cursor-pointer"
@@ -45,12 +46,13 @@ export default function TrimControls({
             min={startSeconds + 3}
             max="300"
             step="0.1"
+            aria-label="Clip end timestamp"
             value={endSeconds}
             onChange={(e) => onEndChange(parseFloat(e.target.value))}
             className="w-full accent-purple-500 h-1.5 bg-slate-950 rounded-lg cursor-pointer"
           />
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

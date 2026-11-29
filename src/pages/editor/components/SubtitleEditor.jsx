@@ -1,6 +1,14 @@
-import React from "react";
-import { Type, Palette, Check } from "lucide-react";
+import { Type, Check } from "lucide-react";
 import { SUBTITLE_PRESETS } from "../../../utils/constants";
+import { Button, Card, Textarea } from "../../../components/ui";
+
+const SWATCH_COLORS = [
+  { hex: "#facc15", bgClass: "bg-yellow-400", label: "Yellow" },
+  { hex: "#34d399", bgClass: "bg-emerald-400", label: "Emerald" },
+  { hex: "#22d3ee", bgClass: "bg-cyan-400", label: "Cyan" },
+  { hex: "#ffffff", bgClass: "bg-white", label: "White" },
+  { hex: "#f43f5e", bgClass: "bg-rose-500", label: "Rose" },
+];
 
 export default function SubtitleEditor({
   subtitlePreset,
@@ -13,22 +21,22 @@ export default function SubtitleEditor({
   onTranscriptChange,
 }) {
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+    <Card padding="md" className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
-        <Type className="w-3.5 h-3.5 text-purple-400" />
-        Subtitle Presets & Style
+        <Type className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+        Subtitle Presets &amp; Style
       </div>
 
-      {/* Preset Grid */}
       <div className="grid grid-cols-2 gap-2.5">
         {SUBTITLE_PRESETS.map((preset) => (
           <button
             key={preset.id}
+            type="button"
             onClick={() => {
               onPresetChange(preset.id);
               onTextColorChange(preset.highlightColor);
             }}
-            className={`p-3 rounded-xl border text-left transition-all relative ${
+            className={`p-3 rounded-xl border text-left transition-all relative cursor-pointer ${
               subtitlePreset === preset.id
                 ? "bg-purple-600/20 border-purple-500 shadow-sm"
                 : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
@@ -36,7 +44,7 @@ export default function SubtitleEditor({
           >
             <div className="text-xs font-bold text-white">{preset.name}</div>
             <div className={`text-[11px] mt-1 ${preset.color} ${preset.font}`}>
-              "VIRAL HOOK"
+              &quot;VIRAL HOOK&quot;
             </div>
             {subtitlePreset === preset.id && (
               <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-purple-500 text-white flex items-center justify-center">
@@ -47,60 +55,53 @@ export default function SubtitleEditor({
         ))}
       </div>
 
-      {/* Size and Color Customization */}
       <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800/80">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-400 mb-1.5">
+          <span className="block text-[11px] font-semibold text-slate-400 mb-1.5">
             Font Size
-          </label>
+          </span>
           <div className="flex items-center gap-1.5">
             {["small", "medium", "large"].map((s) => (
-              <button
+              <Button
                 key={s}
+                size="sm"
+                variant={fontSize === s ? "outline" : "secondary"}
                 onClick={() => onFontSizeChange(s)}
-                className={`flex-1 py-1 text-xs rounded-lg border font-medium capitalize ${
-                  fontSize === s
-                    ? "bg-purple-500/20 border-purple-500 text-white"
-                    : "bg-slate-950 border-slate-800 text-slate-400"
-                }`}
+                className="flex-1 capitalize"
               >
                 {s}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-400 mb-1.5">
+          <span className="block text-[11px] font-semibold text-slate-400 mb-1.5">
             Highlight Color
-          </label>
-          <div className="flex items-center gap-2">
-            {["#facc15", "#34d399", "#22d3ee", "#ffffff", "#f43f5e"].map((c) => (
+          </span>
+          <div className="flex items-center gap-2 pt-1">
+            {SWATCH_COLORS.map((c) => (
               <button
-                key={c}
-                onClick={() => onTextColorChange(c)}
-                className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                  textColor === c ? "scale-110 border-white" : "border-transparent"
+                key={c.hex}
+                type="button"
+                aria-label={`Select ${c.label} highlight color`}
+                onClick={() => onTextColorChange(c.hex)}
+                className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${c.bgClass} ${
+                  textColor === c.hex ? "scale-110 border-purple-400 ring-2 ring-white/50" : "border-transparent"
                 }`}
-                style={{ backgroundColor: c }}
               />
             ))}
           </div>
         </div>
       </div>
 
-      {/* Editable Transcript Text Area */}
-      <div className="pt-2">
-        <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-          Editable Spoken Words (Grammar & Typos)
-        </label>
-        <textarea
-          rows="3"
-          value={editedTranscript}
-          onChange={(e) => onTranscriptChange(e.target.value)}
-          className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-purple-500 font-sans leading-relaxed resize-none"
-        />
-      </div>
-    </div>
+      <Textarea
+        label="Editable Spoken Words"
+        rows={3}
+        resize="none"
+        value={editedTranscript}
+        onChange={(e) => onTranscriptChange(e.target.value)}
+      />
+    </Card>
   );
 }

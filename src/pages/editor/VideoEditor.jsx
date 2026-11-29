@@ -1,13 +1,12 @@
-import React, { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Sparkles, Download, CheckCircle2 } from "lucide-react";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Download } from "lucide-react";
 import { useAppDispatch } from "../../hooks/useAppDispatch";
 import { useAppSelector } from "../../hooks/useAppSelector";
 import { selectEditor, selectClips } from "../../redux/selectors";
 import {
   setTrimRange,
   setCurrentTime,
-  setIsPlaying,
   togglePlaying,
   setAspectRatio,
   setSubtitlePreset,
@@ -27,25 +26,23 @@ import TrimControls from "./components/TrimControls";
 import SubtitleEditor from "./components/SubtitleEditor";
 import AspectRatioSelector from "./components/AspectRatioSelector";
 import ExportPanel from "./components/ExportPanel";
-import Button from "../../components/common/Button";
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button, Badge } from "../../components/ui";
 import toast from "react-hot-toast";
 
 export default function VideoEditor() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const editor = useAppSelector(selectEditor);
   const clips = useAppSelector(selectClips);
 
-  // If no clip loaded yet, load the first demo clip
   useEffect(() => {
     if (!editor.selectedClip && clips.length > 0) {
       dispatch(loadClipIntoEditor(clips[0]));
     }
   }, [editor.selectedClip, clips, dispatch]);
 
-  // Simulated Playback loop
   useEffect(() => {
     let timer;
     if (editor.isPlaying) {
@@ -75,7 +72,6 @@ export default function VideoEditor() {
           dispatch(setIsExporting(false));
           toast.success("Clip rendered successfully! Download ready.");
 
-          // Trigger simulated download
           const blob = new Blob(
             [
               `AI Clip Studio Rendered Video\nTitle: ${editor.selectedClip?.title}\nAspect: ${editor.aspectRatio}\nRange: ${editor.startSeconds}s - ${editor.endSeconds}s\nPreset: ${editor.subtitlePreset}`,
@@ -114,52 +110,35 @@ export default function VideoEditor() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-200">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate("/clips")}
-            className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div>
-            <h1 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span>{editor.selectedClip?.title || "Video Editor"}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-mono">
-                {editor.aspectRatio}
-              </span>
-            </h1>
-            <p className="text-xs text-slate-400">
-              Fine-tune trim markers, select subtitle presets, and export vertical clips
-            </p>
-          </div>
-        </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        title={editor.selectedClip?.title || "Video Editor"}
+        subtitle="Fine-tune trim markers, select subtitle presets, and export vertical clips"
+        badge={
+          <Badge variant="primary" size="xs">
+            {editor.aspectRatio}
+          </Badge>
+        }
+        onBack={() => navigate("/clips")}
+        actions={
+          <>
+            <Button onClick={handleSaveChanges} variant="secondary" size="sm">
+              Save Changes
+            </Button>
+            <Button
+              onClick={handleStartExport}
+              variant="primary"
+              size="sm"
+              icon={Download}
+              loading={editor.isExporting}
+            >
+              Export Clip
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={handleSaveChanges}
-            variant="secondary"
-            size="sm"
-          >
-            Save Changes
-          </Button>
-          <Button
-            onClick={handleStartExport}
-            variant="primary"
-            size="sm"
-            icon={Download}
-            loading={editor.isExporting}
-          >
-            Export Clip
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Grid: Player on Left, Controls on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Player + Timeline */}
         <div className="lg:col-span-7 space-y-6">
           <VideoPlayer
             aspectRatio={editor.aspectRatio}
@@ -167,14 +146,12 @@ export default function VideoEditor() {
             fontSize={editor.fontSize}
             textColor={editor.textColor}
             currentTime={editor.currentTime}
-            startSeconds={editor.startSeconds}
             endSeconds={editor.endSeconds}
             isPlaying={editor.isPlaying}
             onTogglePlay={() => dispatch(togglePlaying())}
             onRestart={() => dispatch(setCurrentTime(editor.startSeconds))}
             editedTranscript={editor.editedTranscript}
             clip={editor.selectedClip}
-            volume={editor.volume}
             isMuted={editor.isMuted}
             onToggleMute={() => dispatch(toggleMute())}
           />
@@ -184,11 +161,9 @@ export default function VideoEditor() {
             endSeconds={editor.endSeconds}
             currentTime={editor.currentTime}
             onSeek={(t) => dispatch(setCurrentTime(t))}
-            onTrimChange={(range) => dispatch(setTrimRange(range))}
           />
         </div>
 
-        {/* Right: Controls & Presets */}
         <div className="lg:col-span-5 space-y-5">
           <AspectRatioSelector
             aspectRatio={editor.aspectRatio}

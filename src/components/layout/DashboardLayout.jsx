@@ -1,4 +1,3 @@
-import React from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../navbar/Navbar";
 import Sidebar from "../sidebar/Sidebar";
@@ -18,7 +17,6 @@ export default function DashboardLayout() {
         </main>
       </div>
 
-      {/* Global Modals & Toaster */}
       <VideoUploadModal />
       <Toaster
         position="top-right"

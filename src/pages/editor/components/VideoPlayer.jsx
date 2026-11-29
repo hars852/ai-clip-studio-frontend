@@ -1,6 +1,20 @@
-import React, { useEffect, useRef } from "react";
 import { Play, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { SUBTITLE_PRESETS } from "../../../utils/constants";
+import { Button, Card } from "../../../components/ui";
+
+const FONT_SIZE_CLASSES = {
+  small: "text-xs",
+  medium: "text-sm",
+  large: "text-lg",
+};
+
+const TEXT_COLOR_CLASSES = {
+  "#facc15": "text-yellow-400",
+  "#34d399": "text-emerald-400",
+  "#22d3ee": "text-cyan-400",
+  "#ffffff": "text-white",
+  "#f43f5e": "text-rose-500",
+};
 
 export default function VideoPlayer({
   aspectRatio,
@@ -8,14 +22,12 @@ export default function VideoPlayer({
   fontSize,
   textColor,
   currentTime,
-  startSeconds,
   endSeconds,
   isPlaying,
   onTogglePlay,
   onRestart,
   editedTranscript,
   clip,
-  volume,
   isMuted,
   onToggleMute,
 }) {
@@ -27,9 +39,14 @@ export default function VideoPlayer({
     (t) => currentTime >= t.start && currentTime <= t.end + 0.3
   );
 
+  const fontSizeClass = FONT_SIZE_CLASSES[fontSize] || FONT_SIZE_CLASSES.medium;
+  const activeColorClass = TEXT_COLOR_CLASSES[textColor] || presetConfig.color;
+
   return (
-    <div className="flex flex-col items-center justify-center bg-slate-950/70 border border-slate-800/80 rounded-3xl p-6 relative">
-      {/* Aspect Ratio Simulator Viewport */}
+    <Card
+      padding="lg"
+      className="rounded-3xl bg-slate-950/70 flex flex-col items-center justify-center relative"
+    >
       <div
         className={`relative bg-black rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-800 transition-all duration-300 flex items-center justify-center ${
           aspectRatio === "9:16"
@@ -39,7 +56,6 @@ export default function VideoPlayer({
             : "w-full max-w-[560px] aspect-video"
         }`}
       >
-        {/* Background Visual Frame */}
         <img
           src={
             clip?.thumbnail ||
@@ -50,14 +66,9 @@ export default function VideoPlayer({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
 
-        {/* Burned Subtitle Live Overlay */}
         <div className="absolute bottom-12 inset-x-4 flex flex-col items-center text-center select-none pointer-events-none px-2 z-10">
           <div
-            className={`px-3 py-1.5 rounded-lg border transition-all duration-150 shadow-xl ${presetConfig.bg} ${presetConfig.border} ${presetConfig.font}`}
-            style={{
-              fontSize:
-                fontSize === "large" ? "18px" : fontSize === "small" ? "12px" : "15px",
-            }}
+            className={`px-3 py-1.5 rounded-lg border transition-all duration-150 shadow-xl ${presetConfig.bg} ${presetConfig.border} ${presetConfig.font} ${fontSizeClass}`}
           >
             {tokens.length > 0 ? (
               <div className="flex flex-wrap items-center justify-center gap-1.5 leading-snug">
@@ -69,10 +80,9 @@ export default function VideoPlayer({
                       key={idx}
                       className={`transition-all duration-100 ${
                         isWordActive
-                          ? `${presetConfig.color} scale-125 font-black drop-shadow-[0_0_12px_rgba(250,204,21,0.8)]`
+                          ? `${activeColorClass} scale-125 font-black drop-shadow-[0_0_12px_rgba(250,204,21,0.8)]`
                           : "text-white/80"
                       }`}
-                      style={isWordActive ? { color: textColor } : {}}
                     >
                       {tok.text}
                     </span>
@@ -80,14 +90,13 @@ export default function VideoPlayer({
                 })}
               </div>
             ) : (
-              <span className={presetConfig.color} style={{ color: textColor }}>
+              <span className={activeColorClass}>
                 {editedTranscript?.slice(0, 50) || "Captions will appear here..."}
               </span>
             )}
           </div>
         </div>
 
-        {/* Framing & Time Watermark */}
         <div className="absolute top-3 left-3 text-[10px] text-white/50 font-mono flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
           {aspectRatio} SAFE ZONE
@@ -98,40 +107,39 @@ export default function VideoPlayer({
         </div>
       </div>
 
-      {/* Floating Transport Bar */}
       <div className="w-full max-w-sm mt-5 bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center justify-between shadow-lg">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon={RotateCcw}
+          aria-label="Restart from clip start"
           onClick={onRestart}
-          className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
-          title="Restart from beginning"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </button>
+        />
 
-        <button
+        <Button
+          variant="primary"
+          size="md"
+          iconOnly
+          icon={isPlaying ? Pause : Play}
+          aria-label={isPlaying ? "Pause playback" : "Play clip"}
           onClick={onTogglePlay}
-          className="w-10 h-10 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-600/30 transition-transform active:scale-95"
-        >
-          {isPlaying ? (
-            <Pause className="w-5 h-5 fill-white" />
-          ) : (
-            <Play className="w-5 h-5 fill-white ml-0.5" />
-          )}
-        </button>
+        />
 
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon={isMuted ? VolumeX : Volume2}
+          aria-label={isMuted ? "Unmute audio" : "Mute audio"}
           onClick={onToggleMute}
-          className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
-          title={isMuted ? "Unmute" : "Mute"}
-        >
-          {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-        </button>
+        />
 
         <div className="text-xs font-mono text-slate-300 pr-2">
           <span className="text-purple-400 font-bold">{currentTime.toFixed(1)}s</span> /{" "}
           {endSeconds.toFixed(1)}s
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

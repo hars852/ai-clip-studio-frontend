@@ -1,4 +1,3 @@
-import React from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { PROCESSING_STAGES } from "../../../utils/constants";
 
@@ -25,17 +24,15 @@ export default function ProcessingSteps({ currentStageIndex, progress }) {
                 Stage {s.id}/9
               </span>
               {isDone ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
               ) : isCurrent ? (
-                <Loader2 className="w-4 h-4 text-purple-400 animate-spin" />
+                <Loader2 className="w-4 h-4 text-purple-400 animate-spin" aria-hidden="true" />
               ) : (
                 <div className="w-3 h-3 rounded-full border border-slate-700" />
               )}
             </div>
             <div className="text-xs font-bold truncate">{s.name}</div>
-            <div className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
-              {s.desc}
-            </div>
+            <div className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">{s.desc}</div>
           </div>
         );
       })}

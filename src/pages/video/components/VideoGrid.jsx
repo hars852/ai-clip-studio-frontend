@@ -1,6 +1,5 @@
-import React from "react";
 import VideoCard from "./VideoCard";
-import EmptyState from "../../../components/common/EmptyState";
+import { EmptyState } from "../../../components/shared/EmptyState";
 import { Film, Upload } from "lucide-react";
 
 export default function VideoGrid({ videos, onSelectVideo, onDeleteVideo, onOpenUpload }) {

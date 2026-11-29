@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,8 +7,7 @@ import { useAppSelector } from "../../hooks/useAppSelector";
 import { selectAuth } from "../../redux/selectors";
 import { registerUser } from "../../redux/slices/authSlice";
 import { registerSchema } from "../../utils/validators";
-import Button from "../../components/common/Button";
-import Input from "../../components/common/Input";
+import { Button, Input, Alert } from "../../components/ui";
 import toast from "react-hot-toast";
 
 export default function Register() {
@@ -81,15 +79,14 @@ export default function Register() {
           {...register("confirmPassword")}
         />
 
-        {error && <p className="text-xs text-rose-400 text-center">{error}</p>}
+        {error && <Alert variant="error" description={error} />}
 
         <Button
           type="submit"
           variant="primary"
-          icon={ArrowRight}
-          size="md"
+          rightIcon={ArrowRight}
+          fullWidth
           loading={loading}
-          className="w-full mt-2"
         >
           Create Free Account
         </Button>
