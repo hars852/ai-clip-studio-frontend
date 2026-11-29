@@ -1,0 +1,62 @@
+export const DEMO_VIDEOS = [
+  {
+    id: "vid_101",
+    title: "Y Combinator Podcast - How We Scaled to $10M ARR",
+    originalFileName: "yc_podcast_scaled_arr.mp4",
+    duration: "42:15",
+    durationSeconds: 2535,
+    resolution: "1920x1080",
+    fps: 30,
+    size: "482 MB",
+    createdAt: "2026-11-24T14:30:00Z",
+    status: "ready",
+    thumbnail: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=600&auto=format&fit=crop&q=80",
+    clipsCount: 5,
+    sourceUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+  },
+  {
+    id: "vid_102",
+    title: "AI & The Next Decade of Software Engineering",
+    originalFileName: "ai_software_keynote_2026.mp4",
+    duration: "28:10",
+    durationSeconds: 1690,
+    resolution: "1920x1080",
+    fps: 60,
+    size: "310 MB",
+    createdAt: "2026-11-23T18:00:00Z",
+    status: "ready",
+    thumbnail: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=600&auto=format&fit=crop&q=80",
+    clipsCount: 4,
+    sourceUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+  },
+  {
+    id: "vid_103",
+    title: "Peak Performance & High Energy Routine Deepdive",
+    originalFileName: "peak_health_masterclass.mp4",
+    duration: "55:00",
+    durationSeconds: 3300,
+    resolution: "3840x2160",
+    fps: 30,
+    size: "1.2 GB",
+    createdAt: "2026-11-21T09:15:00Z",
+    status: "ready",
+    thumbnail: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop&q=80",
+    clipsCount: 6,
+    sourceUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+  },
+  {
+    id: "vid_104",
+    title: "Building Micro-SaaS With Zero Capital (Full Blueprint)",
+    originalFileName: "microsaas_blueprint.mp4",
+    duration: "34:40",
+    durationSeconds: 2080,
+    resolution: "1920x1080",
+    fps: 30,
+    size: "395 MB",
+    createdAt: "2026-11-20T11:45:00Z",
+    status: "ready",
+    thumbnail: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=600&auto=format&fit=crop&q=80",
+    clipsCount: 3,
+    sourceUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+  }
+];
